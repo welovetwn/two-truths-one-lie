@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>兩真一假・家族版</title>
+<meta name="description" content="多人手機派對遊戲《兩真一假》家族版。每人用各自的手機寫下三句關於自己的話，其中一句是假的，大家投票猜哪句在說謊。暖紅金色調，適合家庭聚會。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c9362c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="兩真一假">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<style>
+:root{--bg:#fff6e8;--card:#fffdf8;--ink:#2a1a14;--mute:#8c7566;--red:#c9362c;--gold:#f0b13a;--line:#efdcc3;--ok:#2e8b57;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1214;--card:#2a1d20;--ink:#fbeedd;--mute:#b9a393;--red:#e5493d;--gold:#f0b13a;--line:#43302f;--ok:#4cc58a}}
+:root[data-theme="dark"]{--bg:#1b1214;--card:#2a1d20;--ink:#fbeedd;--mute:#b9a393;--red:#e5493d;--gold:#f0b13a;--line:#43302f;--ok:#4cc58a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--gold) 22%,var(--bg)),var(--bg) 70%);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+#app{max-width:480px;margin:0 auto;padding:18px 18px 56px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{margin:6px 0 2px;font-size:30px;letter-spacing:2px}h2{margin:4px 0 10px;font-size:22px}
+.mute{color:var(--mute);font-size:14px}.c{text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:12px 0;box-shadow:0 8px 24px rgba(120,60,20,.1)}
+input[type=text],textarea{width:100%;font:inherit;padding:13px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0;resize:none}
+input:focus,textarea:focus{outline:none;border-color:var(--red)}
+.btn{display:block;width:100%;font:inherit;font-weight:700;font-size:17px;padding:15px;margin:10px 0;border:0;border-radius:16px;background:var(--red);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--red) 70%,#000);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--red) 70%,#000)}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.4;pointer-events:none}
+.code{font-size:56px;font-weight:800;letter-spacing:10px;color:var(--red);margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:600}
+.slot{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.slot label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:4px}
+.slot input[type=radio]{accent-color:var(--red);width:18px;height:18px}
+.hint{background:color-mix(in srgb,var(--gold) 25%,var(--card));border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}
+.cd{display:flex;gap:14px;align-items:center;padding:18px;border-radius:18px;border:2px solid var(--line);background:var(--card);margin:12px 0;font-size:18px;font-weight:600;transition:.4s;cursor:pointer}
+.cd b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1a14;display:grid;place-items:center}
+.cd.sel{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card));transform:scale(1.02)}
+.cd.lie{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card));animation:sh .5s;cursor:default}
+.cd.tr{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card));cursor:default}
+.tag{margin-left:auto;font-size:13px;flex:none}
+@keyframes sh{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.rk{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px}
+.rk span:last-child{margin-left:auto;color:var(--red);font-size:22px}
+.aw{background:var(--gold);color:#2a1a14;border-radius:16px;padding:12px 16px;margin:10px 0;font-weight:700}
+.fl{position:fixed;top:-40px;font-size:26px;animation:fl 4.5s linear infinite;pointer-events:none}
+@keyframes fl{to{transform:translateY(110vh) rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2a1a14;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;max-width:90%}
+#toast.on{opacity:1}
+#logbox{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(20,10,10,.92);color:#7fe0a8;font:11px/1.5 monospace;padding:8px 10px;display:none;z-index:99;white-space:pre-wrap}
+</style></head>
+<body><div id="app"></div><div id="toast"></div><div id="logbox"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 靈感題庫：120+ 則，分童年、食物、旅行、才藝、學生時代、工作、家庭、夢想、意外、習慣等類
+const IDEAS=[
+'一件小時候的糗事','去過最特別的地方','吃過最奇怪的食物','一項冷門的才藝或技能','遇過的名人或巧合','打工或工作時的怪經驗','一次差點出事的經歷','收藏或擁有過的怪東西','學生時代的叛逆小事','一次旅行中的意外','曾經的夢想或志願','跟家人有關的趣事',
+'小時候最怕的東西','第一次自己出遠門','吃過最貴的一餐','最尷尬的一次認錯人','小時候的綽號由來','被老師或父母誤會的一件事','學過最久的一項才藝','第一次在台上出糗','小時候偷做過的事','最難忘的一次生日',
+'養過的寵物或動物','一個特別的迷信或習慣','小時候的得意收藏','一次迷路或走丟的經驗','做過最瘋狂的一件事','最害怕的動物或昆蟲','一次中大獎或超幸運的事','吃過最辣或最酸的東西','最不擅長的科目或運動','第一次領薪水怎麼花','一項深藏不露的絕活',
+'跟兄弟姊妹吵架最兇的一次','被罵得最慘的一次經驗','偷偷暗戀過的人（不用說是誰）','參加過最特別的婚禮或場合','坐過最久的交通工具','一次难忘的露營或过夜','看過最多次的一部電影','小時候最喜歡的卡通','被騙過最慘的一次','自己做過最得意的料理',
+'一次生病或受傷的特別經歷','最想學但還沒學會的事','去過最冷或最熱的地方','一個改不掉的怪癖','最不喜歡吃的東西','小時候的夢想職業','第一次搭飛機的經驗','做過最勇敢的決定','被感動到哭的一次','一次助人或被助的溫暖經驗',
+'參加過的比賽或得獎經驗','最糗的一次講錯話','一次搭錯車或坐過站','小時候的秘密基地','最想回到的某個年紀','一個獨特的家庭傳統','收過最特別的禮物','送過最用心的禮物','一次跟陌生人的奇妙互動','最長的一次排隊經驗',
+'學生時代最喜歡的老師','一次逃家或離家出走的念頭','小時候最怕的處罰','做過最手工的東西','一次難忘的畢業旅行','最害怕的一次上台報告','一個堅持最久的習慣','最想體驗的極限運動','看過最美的風景','一次停電或颱風天的經歷',
+'第一次用智慧型手機','逛過最特別的夜市或市場','吃過最道地的異國料理','一次丟三落四的慘事','最久沒見的一位老朋友','做過最後悔的決定','一個意想不到的技能','小時候的偶像','一次動物近距離接觸','最難忘的一次跨年',
+'參加過最特別的節慶活動','一次差點遲到的驚險經驗','最長的一次徒步或爬山','小時候最討厭的家事','一個讓你驕傲的家人','做過最浪漫的舉動','最意外收到的驚喜','一次跟錢有關的教訓','最想住的國家或城市','小時候的遊戲或玩具',
+'一次考試的神奇經歷','最尷尬的家族聚會時刻','做過最大膽的穿搭','一次被動物嚇到的經驗','最喜歡的一道家常菜','小時候寫過的日記或信件','一項想傳給下一代的東西','最瘋狂的一次購物','做過最有耐心的等待','一次錯過的遺憾',
+'最想回去重新來過的一天','小時候的保護者或小跟班','一次難忘的住宿經驗','最怕的一種味道','做過最費工的整理或打掃','一個忘不了的諧音或口誤','最特別的一次慶生方式','小時候幻想的超能力','一次學才藝的挫折','最想挑戰的紀錄',
+'一次跟水有關的意外','最久的一次沒睡覺','做過最貼心的一件事','小時候的零用錢怎麼花','一次跟長輩學到的事','最難忘的一句話','一個還沒實現的約定','做過最衝動的決定','最想感謝的一個人','小時候最威風的一件事'
+];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const PREFIX='twotruths-v1-';
+
+// ---- 簡易 log 機制：網址加 ?debug 顯示連線記錄 ----
+const DEBUG=location.search.indexOf('debug')>=0;
+if(DEBUG)$('#logbox').style.display='block';
+function log(m){const t=new Date().toLocaleTimeString();console.log('[2truths]',m);if(DEBUG){const b=$('#logbox');b.textContent+=t+' '+m+'\n';b.scrollTop=b.scrollHeight}}
+
+let peer=null,isHost=false,hostConn=null;
+let code='',room=null,ps=[],busy=false,tmr;
+let me={id:'',name:''};
+try{me.name=localStorage.getItem('tt_name')||''}catch(e){}
+const nm=id=>(ps.find(p=>p.id==id)||{}).name||'？';
+const author=()=>room&&room.order.length?ps.find(p=>p.id==room.order[room.i])||{}:{};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+async function run(f){if(busy)return;busy=true;try{await f()}catch(e){log('error: '+(e&&e.message||e));toast('操作失敗：'+(e&&e.message||'請再試一次'))}busy=false}
+
+// ========== 連線層（PeerJS / WebRTC） ==========
+function newPeer(id){
+ return new Promise((res,rej)=>{
+  const p=id?new Peer(id):new Peer();
+  p.on('open',()=>{log('peer open: '+p.id);res(p)});
+  p.on('error',e=>{log('peer error: '+e.type);if(!p.open)rej(e)});
+  setTimeout(()=>{if(!p.open)rej(new Error('連線逾時，請檢查網路'))},10000);
+ });
+}
+async function createRoom(){
+ const name=$('#nm').value.trim().slice(0,8);if(!name)return toast('先取個名字吧');
+ me.name=name;try{localStorage.setItem('tt_name',name)}catch(e){}
+ let c,p,tries=0;
+ while(tries++<5){
+  c=String(1000+Math.floor(Math.random()*9000));
+  try{p=await newPeer(PREFIX+c);break}catch(e){
+   if(e.type=='unavailable-id'){log('房號 '+c+' 被佔用，重試');continue}
+   throw e;
+  }
+ }
+ if(!p)return toast('無法開房，請再試一次');
+ peer=p;isHost=true;me.id=p.id;code=c;
+ room={host:me.id,phase:'lobby',i:0,order:[],votes:{}};
+ ps=[{id:me.id,name,c:null,v:'',s:0,caught:0,fooled:0}];
+ peer.on('connection',conn=>{
+  log('玩家連入: '+conn.peer);
+  conn.on('data',m=>hostOnMsg(conn,m));
+  conn.on('close',()=>{log('玩家離開: '+conn.peer);dropPlayer(conn.peer)});
+  conn.on('error',e=>log('conn error: '+e.type));
+ });
+ peer.on('disconnected',()=>{log('與配對伺服器斷線，重連中');peer.reconnect()});
+ render();
+}
+async function joinRoom(){
+ const name=$('#nm').value.trim().slice(0,8);if(!name)return toast('先取個名字吧');
+ me.name=name;try{localStorage.setItem('tt_name',name)}catch(e){}
+ const c=$('#cd').value.trim();if(!/^\d{4}$/.test(c))return toast('請輸入 4 位數代碼');
+ const p=await newPeer();
+ const conn=p.connect(PREFIX+c,{reliable:true});
+ const ok=await new Promise(res=>{
+  conn.on('open',()=>res(true));
+  conn.on('error',()=>res(false));
+  p.on('error',e=>{if(e.type=='peer-unavailable')res(false)});
+  setTimeout(()=>res(false),8000);
+ });
+ if(!ok){p.destroy();return toast('找不到這個房號')}
+ peer=p;isHost=false;me.id=p.id;code=c;hostConn=conn;
+ conn.on('data',m=>{
+  if(m.t=='state'){room=m.room;ps=m.ps;render()}
+  if(m.t=='kick'){toast('你已離開房間');leave()}
+ });
+ conn.on('close',()=>{toast('與房主斷線');leave()});
+ conn.send({t:'join',name});
+ render();
+}
+
+// ========== 房主：狀態管理 ==========
+function broadcast(){
+ const msg={t:'state',room,ps};
+ connsOpen().forEach(c=>{try{c.send(msg)}catch(e){log('send fail: '+e.message)}});
+ render();
+}
+function connsOpen(){return peer?Object.values(peer.connections).flat().filter(c=>c.open):[]}
+function dropPlayer(id){
+ const wasAuthor=room&&room.phase!='lobby'&&room.order[room.i]==id;
+ ps=ps.filter(p=>p.id!=id);
+ if(room){
+  room.order=room.order.filter(i=>i!=id);
+  delete room.votes[id];
+  if(wasAuthor){if(room.i>=room.order.length)room.i=0;skipDone()}
+  else if(room.phase=='vote')checkVotes();
+ }
+ if(isHost)broadcast();
+}
+function hostOnMsg(conn,m){
+ log('收到 '+m.t+' from '+conn.peer);
+ if(m.t=='join'){
+  if(room.phase!='lobby'){conn.send({t:'kick'});return}
+  if(ps.length>=12){conn.send({t:'kick'});return}
+  if(!ps.find(p=>p.id==conn.peer))ps.push({id:conn.peer,name:String(m.name||'玩家').slice(0,8),c:null,v:'',s:0,caught:0,fooled:0});
+  broadcast();
+ }
+ if(m.t=='submit'){
+  const p=ps.find(x=>x.id==conn.peer);
+  if(p&&Array.isArray(m.c)&&m.c.length==3){p.c=m.c.slice(0,3);checkAllSubmitted()}
+  broadcast();
+ }
+ if(m.t=='vote'){
+  const p=ps.find(x=>x.id==conn.peer);
+  if(p){room.votes[conn.peer]=m.k;checkVotes()}
+  broadcast();
+ }
+ if(m.t=='leave'){dropPlayer(conn.peer)}
+}
+function checkAllSubmitted(){
+ if(room.phase!='write')return;
+ if(ps.length&&ps.every(p=>p.c)){room.phase='vote';room.i=0;room.votes={};log('全員交卷，進入猜題')}
+}
+function checkVotes(){
+ if(!room||room.phase!='vote')return;
+ const voters=ps.filter(p=>p.id!=room.order[room.i]);
+ if(voters.length&&voters.every(p=>room.votes[p.id]!==undefined&&room.votes[p.id]!==''))hostReveal();
+}
+function skipDone(){
+ // 出題者中途離開時，跳到下一個還有題目的人
+ while(room.order.length&&(!ps.find(p=>p.id==room.order[room.i])||!((ps.find(p=>p.id==room.order[room.i])||{}).c))){
+  room.i++;
+  if(room.i>=room.order.length){room.phase='board';return}
+ }
+}
+function hostStart(){
+ room.order=shuf(ps.map(p=>p.id));
+ room.i=0;room.votes={};room.phase='write';
+ broadcast();
+}
+function hostReveal(){
+ if(room.phase!='vote')return;
+ const aid=room.order[room.i],a=ps.find(p=>p.id==aid);
+ if(!a||!a.c)return;
+ const lieIdx=a.c.findIndex(x=>x.l);
+ let correct=0,cast=0;
+ ps.forEach(p=>{
+  if(p.id==aid)return;
+  const v=room.votes[p.id];
+  if(v===undefined||v==='')return;
+  cast++;
+  if(+v==lieIdx){p.s++;p.caught++;correct++}
+ });
+ const fooled=cast-correct;
+ a.s+=fooled;a.fooled+=fooled;
+ room.phase='rev';
+ broadcast();
+}
+function hostNext(){
+ room.votes={};
+ room.i++;
+ if(room.i>=room.order.length){room.phase='board'}
+ else room.phase='vote';
+ broadcast();
+}
+function hostAgain(){
+ ps.forEach(p=>{p.c=null;p.v='';p.s=0;p.caught=0;p.fooled=0});
+ room.order=shuf(ps.map(p=>p.id));
+ room.i=0;room.votes={};room.phase='write';
+ broadcast();
+}
+
+// ========== 操作 ==========
+function sendHost(m){if(hostConn&&hostConn.open)hostConn.send(m)}
+function doSubmit(){
+ const t=[0,1,2].map(k=>($('#t'+k)||{}).value?$('#t'+k).value.trim():'');
+ const l=document.querySelector('input[name=lie]:checked');
+ if(t.some(x=>!x))return toast('三句話都要填喔');
+ if(!l)return toast('請勾選哪一句是假的');
+ const c=shuf(t.map((x,k)=>({t:x,l:k==+l.value})));
+ const p=ps.find(x=>x.id==me.id);
+ if(isHost){if(p)p.c=c;checkAllSubmitted();broadcast()}
+ else{if(p)p.c=c;sendHost({t:'submit',c});render()}
+}
+function doVote(k){
+ if(room.order[room.i]==me.id)return;
+ room.votes[me.id]=k;
+ if(isHost){checkVotes();broadcast()}
+ else{sendHost({t:'vote',k});render()}
+}
+function leave(){
+ try{if(hostConn)hostConn.close()}catch(e){}
+ try{if(peer)peer.destroy()}catch(e){}
+ peer=null;isHost=false;hostConn=null;code='';room=null;ps=[];render();
+}
+const A={
+ create:()=>run(createRoom),join:()=>run(joinRoom),
+ start:()=>{if(isHost)hostStart()},
+ submit:()=>run(async()=>doSubmit()),
+ vote:e=>doVote(+e.dataset.k),
+ reveal:()=>{if(isHost)hostReveal()},
+ next:()=>{if(isHost)hostNext()},
+ again:()=>{if(isHost)hostAgain()},
+ timer(){const b=$('#tm');if(!b)return;let n=60;clearInterval(tmr);b.textContent='⏱ '+n+' 秒';tmr=setInterval(()=>{n--;if($('#tm'))$('#tm').textContent=n>0?'⏱ '+n+' 秒':'⏰ 時間到！';if(n<=0)clearInterval(tmr)},1000)},
+ idea(){$('#hint').textContent='💡 靈感：'+IDEAS[Math.floor(Math.random()*IDEAS.length)]},
+ leave:()=>{if(!isHost)sendHost({t:'leave'});leave()}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t)});
+// 除錯用狀態存取器（自動化測試與排查用）
+Object.defineProperty(window,'_tt',{get:()=>({code,room,ps,me,isHost})});
+
+// ========== 畫面 ==========
+function home(){return `<div class=c><div style="font-size:56px">🤥</div><h1>兩真一假</h1><div class=mute>家族版・每人寫三句關於自己的話，一句是假的<br>大家猜哪句在說謊</div></div>
+<div class=card><input type=text id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>開新房間</button>
+<div class="mute c" style="margin:10px 0">或輸入房主給你的 4 位數代碼</div><input type=text id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
+<p class="mute c">房主請保持此頁面開著，關掉房間就會消失</p>`}
+function body(){
+ const ph=room.phase,host=room.host==me.id,mp=ps.find(p=>p.id==me.id)||{};
+ if(ph=='lobby')return `<div class="card c"><div class=mute>房間代碼</div><div class=code>${esc(code)}</div><div class=mute>其他人開啟同一頁，輸入代碼加入</div></div>
+ <div class=chips>${ps.map(p=>`<span class=chip>${esc(p.name)}${p.id==room.host?' 👑':''}</span>`).join('')}</div>
+ ${host?`<button class=btn data-a=start ${ps.length<3?'disabled':''}>開始出題（${ps.length} 人，至少 3 人）</button>`:'<p class="mute c">等房主開始…</p>'}`;
+ if(ph=='write'){
+  const done=ps.filter(p=>p.c).length;
+  if(mp.c)return `<div class="card c" style="padding:44px 20px"><div style="font-size:52px">✅</div><h2>已藏好你的秘密！</h2><div class=mute>等其他人寫完…（${done}/${ps.length}）</div></div>`;
+  return `<h2>${esc(me.name)}，寫下三句話</h2><div class=hint id=hint>💡 靈感：點下面的骰子試試</div>
+  ${[0,1,2].map(k=>`<div class=slot><textarea id=t${k} rows=2 maxlength=60 placeholder="第 ${k+1} 句（60 字內）"></textarea><label><input type=radio name=lie value=${k}> 這句是假的</label></div>`).join('')}
+  <div style="display:flex;gap:8px"><button class="btn alt" data-a=idea style="flex:1">🎲 給我靈感</button></div>
+  <button class=btn data-a=submit>完成，藏起來</button>
+  <p class="mute c">已完成 ${done}/${ps.length}</p>`;
+ }
+ if(ph=='vote'){
+  const a=author(),isMine=a.id==me.id,voters=ps.filter(p=>p.id!=a.id),vd=voters.filter(p=>room.votes[p.id]!==undefined&&room.votes[p.id]!=='').length;
+  return `<div class=mute>第 ${room.i+1} / ${room.order.length} 輪</div><h2>${esc(a.name)} 的三句話${isMine?'（你出的題）':''}</h2>
+  ${(a.c||[]).map((x,k)=>`<div class="cd ${room.votes[me.id]===k?'sel':''}" ${isMine?'':`data-a=vote data-k=${k}`}><b>${k+1}</b>${esc(x.t)}</div>`).join('')}
+  ${isMine?'<div class="hint c">保持撲克臉 🤐 等大家投票</div>':'<div class="hint c">點選你覺得是「假的」那一句，可改票。討論後再投票！</div>'}
+  <button class="btn alt" id=tm data-a=timer>⏱ 60 秒倒數</button>
+  <p class="mute c">已投票 ${vd}/${voters.length}（全員投完自動揭曉）</p>
+  ${host?'<button class="btn alt" data-a=reveal>立即揭曉</button>':''}`;
+ }
+ if(ph=='rev'){
+  const a=author(),lieIdx=(a.c||[]).findIndex(x=>x.l);
+  const right=ps.filter(p=>p.id!=a.id&&+room.votes[p.id]===lieIdx);
+  return `<div class=mute>${esc(a.name)} 的答案</div>
+  ${(a.c||[]).map((x,k)=>`<div class="cd ${x.l?'lie':'tr'}"><b>${k+1}</b>${esc(x.t)}<span class=tag>${x.l?'🤥 假的':'✅ 真的'}</span></div>`).join('')}
+  <div class=card><b>猜中的人（各 +1 分）</b><div class=chips style="margin-top:8px">${right.length?right.map(p=>`<span class=chip>${esc(p.name)}</span>`).join(''):'<span class=mute>無人猜中，全被騙了！</span>'}</div>
+  <div class=mute style="margin-top:8px">${esc(a.name)} 騙到 ${ps.filter(p=>p.id!=a.id&&room.votes[p.id]!==undefined&&room.votes[p.id]!=='').length-right.length} 人，+${ps.filter(p=>p.id!=a.id&&room.votes[p.id]!==undefined&&room.votes[p.id]!=='').length-right.length} 分</div></div>
+  ${host?`<button class=btn data-a=next>${room.i+1<room.order.length?'下一位':'看最終結果'}</button>`:'<p class="mute c">等房主繼續…</p>'}`;
+ }
+ // board
+ const r=[...ps].sort((a,b)=>b.s-a.s),medal=['🥇','🥈','🥉'];
+ const top=k=>{const m=Math.max(...ps.map(p=>p[k]));return m>0?ps.filter(p=>p[k]==m).map(p=>esc(p.name)).join('、'):''};
+ return `<div class=c><div style="font-size:56px">🏆</div><h1>最終排行</h1></div>
+ <div class=card>${r.map((q,k)=>`<div class=rk><span>${medal[k]||k+1}</span><span>${esc(q.name)}${q.id==me.id?'（你）':''}</span><span>${q.s}</span></div>`).join('')}</div>
+ ${top('fooled')?`<div class=aw>🤥 最會騙人獎：${top('fooled')}</div>`:''}${top('caught')?`<div class=aw>🔍 最強偵探獎：${top('caught')}</div>`:''}
+ ${host?'<button class=btn data-a=again>同一批人再玩一局</button>':'<p class="mute c">等房主開新局…</p>'}
+ ${[...'🎉✨🎊🎉✨🎊'].map((e,k)=>`<span class=fl style="left:${8+k*16}%;animation-delay:${k*.7}s">${e}</span>`).join('')}`;
+}
+function render(){
+ clearInterval(tmr);
+ const a=$('#app');
+ if(typeof Peer==='undefined')return a.innerHTML='<div class="card c"><h2>無法載入</h2><p>連線元件載入失敗，請確認網路後重新整理。</p></div>';
+ if(!code||!room){if(!$('#nm'))a.innerHTML=home();return}
+ a.innerHTML=`<div class=top><span class=pill>房間 ${esc(code)}</span><span class=pill>${esc(me.name)}</span><span class=pill data-a=leave style=cursor:pointer>離開</span></div>`+body();
+ window.scrollTo(0,0);
+}
+render();
+</script></body></html>
