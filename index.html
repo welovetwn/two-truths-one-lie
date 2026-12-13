@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<title>兩真一假・家族版</title>
-<meta name="description" content="多人手機派對遊戲《兩真一假》家族版。每人用各自的手機寫下三句關於自己的話，其中一句是假的，大家投票猜哪句在說謊。暖紅金色調，適合家庭聚會。">
+<title>兩真一假</title>
+<meta name="description" content="多人手機派對遊戲《兩真一假》。每人用各自的手機寫下三句關於自己的話，其中一句是假的，大家投票猜哪句在說謊。暖紅金色調，適合家庭聚會。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c9362c">
@@ -159,7 +159,7 @@ async function tryJoin(c,name){
  peer=p;isHost=false;me.id=p.id;code=c;hostConn=conn;
  conn.on('data',m=>{
   if(m.t=='state'){room=m.room;ps=m.ps;render()}
-  if(m.t=='kick'){toast('你已離開房間');leave()}
+  if(m.t=='kick'){toast('你已離開遊戲');leave()}
  });
  conn.on('close',()=>{toast('與關主斷線');leave()});
  conn.send({t:'join',name});
@@ -298,13 +298,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&
 Object.defineProperty(window,'_tt',{get:()=>({code,room,ps,me,isHost})});
 
 // ========== 畫面 ==========
-function home(){return `<div class=c><div style="font-size:56px">🤥</div><h1>兩真一假</h1><div class=mute>家族版・每人寫三句關於自己的話，一句是假的<br>大家猜哪句在說謊</div></div>
+function home(){return `<div class=c><div style="font-size:56px">🤥</div><h1>兩真一假</h1><div class=mute>每人寫三句關於自己的話，一句是假的<br>大家猜哪句在說謊</div></div>
 <div class=card><input type=text id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>我是關主</button>
-<div class="mute c" style="margin:10px 0">或輸入關主給你的 4 位數代碼</div><input type=text id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
-<p class="mute c">關主請保持此頁面開著，關掉房間就會消失</p>`}
+<div class="mute c" style="margin:10px 0">或輸入關主給你的 4 位數代碼</div><input type=text id=cd inputmode=numeric maxlength=4 placeholder="通關代碼"><button class="btn alt" data-a=join>加入遊戲</button></div>
+<p class="mute c">關主請保持此頁面開著，關掉遊戲就會消失</p>`}
 function body(){
  const ph=room.phase,host=room.host==me.id,mp=ps.find(p=>p.id==me.id)||{};
- if(ph=='lobby')return `<div class="card c"><div class=mute>房間代碼</div><div class=code>${esc(code)}</div><div class=mute>其他人開啟同一頁，輸入代碼加入</div></div>
+ if(ph=='lobby')return `<div class="card c"><div class=mute>通關代碼</div><div class=code>${esc(code)}</div><div class=mute>其他人開啟同一頁，輸入代碼加入</div></div>
  <div class=chips>${ps.map(p=>`<span class=chip>${esc(p.name)}${p.id==room.host?' 👑':''}</span>`).join('')}</div>
  ${host?`<button class=btn data-a=start ${ps.length<3?'disabled':''}>開始出題（${ps.length} 人，至少 3 人）</button>`:'<p class="mute c">等關主開始…</p>'}`;
  if(ph=='write'){
@@ -348,7 +348,7 @@ function render(){
  const a=$('#app');
  if(typeof Peer==='undefined')return a.innerHTML='<div class="card c"><h2>無法載入</h2><p>連線元件載入失敗，請確認網路後重新整理。</p></div>';
  if(!code||!room){if(!$('#nm'))a.innerHTML=home();return}
- a.innerHTML=`<div class=top><span class=pill>房間 ${esc(code)}</span><span class=pill>${esc(me.name)}</span><span class=pill data-a=leave style=cursor:pointer>離開</span></div>`+body();
+ a.innerHTML=`<div class=top><span class=pill>代碼 ${esc(code)}</span><span class=pill>${esc(me.name)}</span><span class=pill data-a=leave style=cursor:pointer>離開</span></div>`+body();
  window.scrollTo(0,0);
 }
 render();
