@@ -161,13 +161,13 @@ async function tryJoin(c,name){
   if(m.t=='state'){room=m.room;ps=m.ps;render()}
   if(m.t=='kick'){toast('你已離開房間');leave()}
  });
- conn.on('close',()=>{toast('與房主斷線');leave()});
+ conn.on('close',()=>{toast('與關主斷線');leave()});
  conn.send({t:'join',name});
  render();
  return 'ok';
 }
 
-// ========== 房主：狀態管理 ==========
+// ========== 關主：狀態管理 ==========
 function broadcast(){
  const msg={t:'state',room,ps};
  connsOpen().forEach(c=>{try{c.send(msg)}catch(e){log('send fail: '+e.message)}});
@@ -299,14 +299,14 @@ Object.defineProperty(window,'_tt',{get:()=>({code,room,ps,me,isHost})});
 
 // ========== 畫面 ==========
 function home(){return `<div class=c><div style="font-size:56px">🤥</div><h1>兩真一假</h1><div class=mute>家族版・每人寫三句關於自己的話，一句是假的<br>大家猜哪句在說謊</div></div>
-<div class=card><input type=text id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>開新房間</button>
-<div class="mute c" style="margin:10px 0">或輸入房主給你的 4 位數代碼</div><input type=text id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
-<p class="mute c">房主請保持此頁面開著，關掉房間就會消失</p>`}
+<div class=card><input type=text id=nm maxlength=8 placeholder="你的名字" value="${esc(me.name)}"><button class=btn data-a=create>我是關主</button>
+<div class="mute c" style="margin:10px 0">或輸入關主給你的 4 位數代碼</div><input type=text id=cd inputmode=numeric maxlength=4 placeholder="房間代碼"><button class="btn alt" data-a=join>加入房間</button></div>
+<p class="mute c">關主請保持此頁面開著，關掉房間就會消失</p>`}
 function body(){
  const ph=room.phase,host=room.host==me.id,mp=ps.find(p=>p.id==me.id)||{};
  if(ph=='lobby')return `<div class="card c"><div class=mute>房間代碼</div><div class=code>${esc(code)}</div><div class=mute>其他人開啟同一頁，輸入代碼加入</div></div>
  <div class=chips>${ps.map(p=>`<span class=chip>${esc(p.name)}${p.id==room.host?' 👑':''}</span>`).join('')}</div>
- ${host?`<button class=btn data-a=start ${ps.length<3?'disabled':''}>開始出題（${ps.length} 人，至少 3 人）</button>`:'<p class="mute c">等房主開始…</p>'}`;
+ ${host?`<button class=btn data-a=start ${ps.length<3?'disabled':''}>開始出題（${ps.length} 人，至少 3 人）</button>`:'<p class="mute c">等關主開始…</p>'}`;
  if(ph=='write'){
   const done=ps.filter(p=>p.c).length;
   if(mp.c)return `<div class="card c" style="padding:44px 20px"><div style="font-size:52px">✅</div><h2>已藏好你的秘密！</h2><div class=mute>等其他人寫完…（${done}/${ps.length}）</div></div>`;
@@ -332,7 +332,7 @@ function body(){
   ${(a.c||[]).map((x,k)=>`<div class="cd ${x.l?'lie':'tr'}"><b>${k+1}</b>${esc(x.t)}<span class=tag>${x.l?'🤥 假的':'✅ 真的'}</span></div>`).join('')}
   <div class=card><b>猜中的人（各 +1 分）</b><div class=chips style="margin-top:8px">${right.length?right.map(p=>`<span class=chip>${esc(p.name)}</span>`).join(''):'<span class=mute>無人猜中，全被騙了！</span>'}</div>
   <div class=mute style="margin-top:8px">${esc(a.name)} 騙到 ${ps.filter(p=>p.id!=a.id&&room.votes[p.id]!==undefined&&room.votes[p.id]!=='').length-right.length} 人，+${ps.filter(p=>p.id!=a.id&&room.votes[p.id]!==undefined&&room.votes[p.id]!=='').length-right.length} 分</div></div>
-  ${host?`<button class=btn data-a=next>${room.i+1<room.order.length?'下一位':'看最終結果'}</button>`:'<p class="mute c">等房主繼續…</p>'}`;
+  ${host?`<button class=btn data-a=next>${room.i+1<room.order.length?'下一位':'看最終結果'}</button>`:'<p class="mute c">等關主繼續…</p>'}`;
  }
  // board
  const r=[...ps].sort((a,b)=>b.s-a.s),medal=['🥇','🥈','🥉'];
@@ -340,7 +340,7 @@ function body(){
  return `<div class=c><div style="font-size:56px">🏆</div><h1>最終排行</h1></div>
  <div class=card>${r.map((q,k)=>`<div class=rk><span>${medal[k]||k+1}</span><span>${esc(q.name)}${q.id==me.id?'（你）':''}</span><span>${q.s}</span></div>`).join('')}</div>
  ${top('fooled')?`<div class=aw>🤥 最會騙人獎：${top('fooled')}</div>`:''}${top('caught')?`<div class=aw>🔍 最強偵探獎：${top('caught')}</div>`:''}
- ${host?'<button class=btn data-a=again>同一批人再玩一局</button>':'<p class="mute c">等房主開新局…</p>'}
+ ${host?'<button class=btn data-a=again>同一批人再玩一局</button>':'<p class="mute c">等關主開新局…</p>'}
  ${[...'🎉✨🎊🎉✨🎊'].map((e,k)=>`<span class=fl style="left:${8+k*16}%;animation-delay:${k*.7}s">${e}</span>`).join('')}`;
 }
 function render(){
