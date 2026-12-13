@@ -75,6 +75,13 @@ const IDEAS=[
 ];
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 const PREFIX='twotruths-v1-';
+// ICE 伺服器：STUN + 免費 TURN 中繼（行動網路/嚴格 NAT 打不穿時走中繼）
+const ICE={iceServers:[
+ {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+ {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+ {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+ {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+]};
 
 // ---- 簡易 log 機制：網址加 ?debug 顯示連線記錄 ----
 const DEBUG=location.search.indexOf('debug')>=0;
@@ -94,7 +101,7 @@ async function run(f){if(busy)return;busy=true;try{await f()}catch(e){log('error
 // ========== 連線層（PeerJS / WebRTC） ==========
 function newPeer(id){
  return new Promise((res,rej)=>{
-  const p=id?new Peer(id):new Peer();
+  const p=id?new Peer(id,{config:ICE}):new Peer({config:ICE});
   p.on('open',()=>{log('peer open: '+p.id);res(p)});
   p.on('error',e=>{log('peer error: '+e.type);if(!p.open)rej(e)});
   setTimeout(()=>{if(!p.open)rej(new Error('連線逾時，請檢查網路'))},10000);
@@ -128,15 +135,27 @@ async function joinRoom(){
  const name=$('#nm').value.trim().slice(0,8);if(!name)return toast('先取個名字吧');
  me.name=name;try{localStorage.setItem('tt_name',name)}catch(e){}
  const c=$('#cd').value.trim();if(!/^\d{4}$/.test(c))return toast('請輸入 4 位數代碼');
+ toast('連線中…');
+ for(let attempt=0;attempt<2;attempt++){
+  const r=await tryJoin(c,name);
+  if(r=='ok')return;
+  if(r=='noroom')return toast('找不到這個房號');
+  log('加入失敗，'+(attempt?'不再重試':'重試一次'));
+ }
+ toast('連線失敗：請確認網路，或改連 WiFi 再試');
+}
+async function tryJoin(c,name){
  const p=await newPeer();
  const conn=p.connect(PREFIX+c,{reliable:true});
  const ok=await new Promise(res=>{
-  conn.on('open',()=>res(true));
-  conn.on('error',()=>res(false));
-  p.on('error',e=>{if(e.type=='peer-unavailable')res(false)});
-  setTimeout(()=>res(false),8000);
+  let done=false;
+  const fin=v=>{if(!done){done=true;res(v)}};
+  conn.on('open',()=>fin('ok'));
+  conn.on('error',()=>fin('fail'));
+  p.on('error',e=>{if(e.type=='peer-unavailable')fin('noroom')});
+  setTimeout(()=>fin('fail'),12000);
  });
- if(!ok){p.destroy();return toast('找不到這個房號')}
+ if(ok!='ok'){p.destroy();return ok}
  peer=p;isHost=false;me.id=p.id;code=c;hostConn=conn;
  conn.on('data',m=>{
   if(m.t=='state'){room=m.room;ps=m.ps;render()}
@@ -145,6 +164,7 @@ async function joinRoom(){
  conn.on('close',()=>{toast('與房主斷線');leave()});
  conn.send({t:'join',name});
  render();
+ return 'ok';
 }
 
 // ========== 房主：狀態管理 ==========
